@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>跨年命運塔羅占卜</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap');
+
+    :root {
+      --gold: #f0cf85;
+      --gold-dark: #b88b3a;
+      --bg-deep: #0b0718;
+      --bg-mid: #1a1036;
+      --card-w: 105px;
+      --card-h: 180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Serif TC', serif;
+      background: radial-gradient(circle at 50% 20%, #2a1859 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      color: #f8f1df;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 20px 12px;
+      position: relative;
+    }
+
+    /* 星空背景 */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+        radial-gradient(1px 1px at 90px 120px, var(--gold), transparent),
+        radial-gradient(1.5px 1.5px at 180px 60px, #fff, transparent),
+        radial-gradient(1px 1px at 250px 210px, var(--gold), transparent),
+        radial-gradient(2px 2px at 310px 90px, #e3d5ff, transparent);
+      background-size: 320px 260px;
+      opacity: 0.45;
+      animation: twinkle 6s infinite alternate ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.3; }
+      100% { opacity: 0.65; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff6dc 0%, var(--gold) 65%, var(--gold-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 24px rgba(240, 207, 133, 0.25);
+      margin-bottom: 10px;
+    }
+
+    .prompt {
+      font-size: 14px;
+      color: #d6cbe8;
+      line-height: 1.6;
+    }
+
+    /* 塔羅牌桌 */
+    .deck-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: 26px 0 30px;
+      perspective: 1000px;
+      min-height: 190px;
+    }
+
+    .card-slot {
+      width: var(--card-w);
+      height: var(--card-h);
+      cursor: pointer;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s;
+    }
+
+    .card-slot:hover:not(.flipped):not(.shuffling) {
+      transform: translateY(-10px) scale(1.03);
+    }
+
+    .card-slot.flipped {
+      transform: rotateY(180deg) scale(1.05);
+      z-index: 5;
+    }
+
+    .card-slot.dimmed {
+      opacity: 0.55;
+      transform: scale(0.95);
+    }
+
+    .card-slot.dimmed.flipped {
+      opacity: 0.85;
+      transform: rotateY(180deg) scale(0.96);
+    }
+
+    /* 洗牌動畫 */
+    .card-slot.shuffling {
+      pointer-events: none;
+    }
+    .deck-area.shuffling .card-slot:nth-child(1) {
+      transform: translateX(117px) rotate(-6deg);
+    }
+    .deck-area.shuffling .card-slot:nth-child(2) {
+      transform: translateY(-8px) scale(1.04);
+      z-index: 10;
+    }
+    .deck-area.shuffling .card-slot:nth-child(3) {
+      transform: translateX(-117px) rotate(6deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    /* 牌背設計 */
+    .card-back {
+      background: linear-gradient(145deg, #1b1138, #0f0921);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .card-back-inner {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(240, 207, 133, 0.55);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle, rgba(240,207,133,0.12) 0%, transparent 70%);
+    }
+
+    .star-emblem {
+      font-size: 30px;
+      color: var(--gold);
+      filter: drop-shadow(0 0 8px rgba(240, 207, 133, 0.6));
+      margin: 6px 0;
+    }
+
+    .back-label {
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: rgba(240, 207, 133, 0.7);
+    }
+
+    /* 牌面設計 */
+    .card-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #faf3e0 0%, #ede0c0 100%);
+      border: 2px solid var(--gold-dark);
+      color: #24193d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 6px;
+    }
+
+    .card-roman {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #6b4e1b;
+    }
+
+    .card-icon {
+      font-size: 40px;
+      line-height: 1;
+      margin: 4px 0;
+      filter: drop-shadow(0 4px 6px rgba(36, 25, 61, 0.15));
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #1f1438;
+    }
+
+    .card-sub {
+      font-size: 10px;
+      color: #6b5a82;
+      margin-top: 2px;
+    }
+
+    /* 結果區 */
+    .result-box {
+      background: rgba(20, 12, 42, 0.85);
+      border: 1px solid rgba(240, 207, 133, 0.45);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+      display: none;
+      animation: fadeUp 0.5s ease forwards;
+      text-align: left;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(240, 207, 133, 0.25);
+    }
+
+    .result-tag {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .result-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff6dc;
+    }
+
+    .result-desc {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #e4dbee;
+      margin-bottom: 10px;
+    }
+
+    .mission-box {
+      background: rgba(240, 207, 133, 0.1);
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #fceabb;
+      line-height: 1.6;
+    }
+
+    /* 按鈕區 */
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, rgba(240,207,133,0.18), rgba(184,139,58,0.12));
+      color: var(--gold);
+      cursor: pointer;
+      transition: all 0.25s;
+      letter-spacing: 1px;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #f0cf85, #c9973e);
+      color: #1a1036;
+      border: none;
+      box-shadow: 0 4px 16px rgba(240, 207, 133, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #8f80aa;
+      letter-spacing: 1px;
+    }
+
+    @media (min-width: 440px) {
+      :root {
+        --card-w: 122px;
+        --card-h: 206px;
+      }
+      .card-icon { font-size: 48px; }
+      .card-title { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <div class="container">
+    <header>
+      <div class="subtitle">NEW YEAR'S EVE TAROT</div>
+      <h1>跨年命運塔羅占卜</h1>
+      <p class="prompt">靜下心默念：「跨年當天應該做什麼？」<br>憑直覺點選一張命運之牌</p>
+    </header>
+
+    <div class="deck-area" id="deck"></div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-header">
+        <div class="result-tag" id="resTag">命運指引已揭曉</div>
+        <div class="result-name" id="resName"></div>
+      </div>
+      <div class="result-desc" id="resDesc"></div>
+      <div class="mission-box" id="resMission"></div>
+    </div>
+
+    <div class="btn-group">
+      <button class="primary" id="shuffleBtn" onclick="shuffleCards()">重新洗牌</button>
+      <button id="revealAllBtn" onclick="revealAll()" style="display:none;">揭曉其餘兩張</button>
+    </div>
+
+    <div class="footer-note">✨ 無論抽到哪張，贏家都是韋恩 ✨</div>
+  </div>
+
+  <script>
+    const tarotData = [
+      {
+        roman: "I",
+        icon: "🍲",
+        title: "請韋恩吃火鍋",
+        sub: "溫暖 · 沸騰 · 療癒",
+        desc: "跨年寒流來襲，命運指引你們圍著滾燙的湯底取暖。韋恩一邊涮肉一邊感動得痛哭流涕，覺得你簡直是人間天使。",
+        mission: "🔮 附帶神諭任務：記得由你負責把最後一塊芋頭（或他最愛吃的料）夾到他碗裡！"
+      },
+      {
+        roman: "II",
+        icon: "🥩",
+        title: "請韋恩吃燒烤",
+        sub: "熱情 · 煙火 · 盛宴",
+        desc: "跨年就是要大口吃肉！滋滋作響的烤肉聲比煙火聲還療癒，這張牌象徵著極致的滿足與豪邁。",
+        mission: "🔮 附帶神諭任務：你負責當烤肉小幫手，確保每一片肉都完美熟度不燒焦，讓韋恩只要張嘴就好。"
+      },
+      {
+        roman: "III",
+        icon: "🧋",
+        title: "請韋恩喝飲料",
+        sub: "輕盈 · 甜蜜 · 漫遊",
+        desc: "簡單、俐落、不佔胃空間！你們手拿一杯飲料，漫步街頭感受跨年氣氛，省下的錢還可以買更多快樂。",
+        mission: "🔮 附帶神諭任務：讓韋恩隨便點，就算要加爆珍珠、椰果、布丁、奶蓋，全部都要說「好，我買單！」"
+      }
+    ];
+
+    let currentCards = [];
+    let hasPicked = false;
+
+    const deckEl = document.getElementById('deck');
+    const resultBox = document.getElementById('resultBox');
+    const revealAllBtn = document.getElementById('revealAllBtn');
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderDeck() {
+      deckEl.innerHTML = '';
+      currentCards.forEach((card, index) => {
+        const slot = document.createElement('div');
+        slot.className = 'card-slot';
+        slot.dataset.index = index;
+        slot.onclick = () => pickCard(index);
+
+        slot.innerHTML = `
+          <div class="card-face card-back">
+            <div class="card-back-inner">
+              <div class="back-label">FATE</div>
+              <div class="star-emblem">✦</div>
+              <div class="back-label">TAROT</div>
+            </div>
+          </div>
+          <div class="card-face card-front">
+            <div class="card-roman">${card.roman}</div>
+            <div class="card-icon">${card.icon}</div>
+            <div>
+              <div class="card-title">${card.title}</div>
+              <div class="card-sub">${card.sub}</div>
+            </div>
+          </div>
+        `;
+        deckEl.appendChild(slot);
+      });
+    }
+
+    function pickCard(index) {
+      if (hasPicked || deckEl.classList.contains('shuffling')) return;
+      hasPicked = true;
+
+      const slots = document.querySelectorAll('.card-slot');
+      slots.forEach((s, i) => {
+        if (i === index) {
+          s.classList.add('flipped');
+        } else {
+          s.classList.add('dimmed');
+        }
+      });
+
+      const chosen = currentCards[index];
+      document.getElementById('resTag').innerText = `第 ${chosen.roman} 號牌 · 命運指引`;
+      document.getElementById('resName').innerText = `${chosen.icon} ${chosen.title}`;
+      document.getElementById('resDesc').innerText = chosen.desc;
+      document.getElementById('resMission').innerText = chosen.mission;
+
+      resultBox.classList.add('show');
+      revealAllBtn.style.display = 'inline-block';
+    }
+
+    function revealAll() {
+      document.querySelectorAll('.card-slot').forEach(s => {
+        s.classList.add('flipped');
+      });
+      revealAllBtn.style.display = 'none';
+    }
+
+    function shuffleCards() {
+      hasPicked = false;
+      resultBox.classList.remove('show');
+      revealAllBtn.style.display = 'none';
+
+      // 先蓋回卡片
+      document.querySelectorAll('.card-slot').forEach(s => {
+        s.classList.remove('flipped', 'dimmed');
+      });
+
+      setTimeout(() => {
+        deckEl.classList.add('shuffling');
+        setTimeout(() => {
+          currentCards = shuffleArray(tarotData);
+          renderDeck();
+          deckEl.classList.remove('shuffling');
+        }, 550);
+      }, 220);
+    }
+
+    // 初始化
+    currentCards = shuffleArray(tarotData);
+    renderDeck();
+  </script>
+</body>
+</html>
